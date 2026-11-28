@@ -47,6 +47,12 @@
     cancelado: { e: '✖️', t: 'Cancelado', d: '', c: 'verm' }
   };
   var ATIVO = { novo: 1, preparando: 1, pronto: 1, a_caminho: 1 };
+  // aceito antes do dia (ex.: terça para sexta) = "Confirmado"; no dia = "Preparando"
+  var hojeBahia = function () { return new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10); };
+  function stVis(p) {
+    if (p.status === 'preparando' && p.dia > hojeBahia()) return { e: '✅', t: 'Confirmado', d: 'Seu pedido está confirmado para ' + quando(p) + '. Avisamos quando estiver pronto.', c: 'azul' };
+    return ST[p.status] || ST.novo;
+  }
 
   // ---------- 1. cardápio do servidor (preços, esgotado, dias) ----------
   function aplicarLoja(m) {
@@ -156,7 +162,7 @@
   function voltar() { if (abertaTela === 'detalhe' && pedidos.length > 1) return abrirLista(); fecharTela(); }
 
   function cartaoPedido(p) {
-    var s = ST[p.status] || ST.novo, n = p.itens.reduce(function (a, i) { return a + i.q; }, 0);
+    var s = stVis(p), n = p.itens.reduce(function (a, i) { return a + i.q; }, 0);
     return '<button class="pnpP glass" data-num="' + p.numero + '"><span class="pnpP-t"><b>Pedido #' + p.numero + '</b><i class="pnpChip ' + s.c + '">' + s.t + '</i></span>' +
       '<span class="pnpP-d">' + esc(quando(p)) + ' · ' + (p.modo === 'entrega' ? 'Entrega' : 'Retirada') + '</span>' +
       '<span class="pnpP-i">' + esc(p.itens.map(function (i) { return i.q + '× ' + i.nome; }).join(', ')) + '</span>' +
@@ -183,7 +189,7 @@
     var p = pedidos.find(function (x) { return x.numero === num; });
     if (!p) return abrirLista();
     detalheNum = num;
-    var s = ST[p.status] || ST.novo, desc = s.d;
+    var s = stVis(p), desc = s.d;
     if (p.status === 'pronto') desc = 'Pode vir buscar: ' + esc(p.retirada || 'Casa da Viviane e do Ademir') + '.';
     if (p.status === 'cancelado') desc = esc(p.motivo || 'Este pedido foi cancelado.');
     var avisos = avisosHtml(recemFeito);
@@ -262,7 +268,7 @@
     var at = pedidos.filter(function (p) { return ATIVO[p.status]; });
     var chip = document.getElementById('pnpAtivo');
     if (!chip) { chip = document.createElement('button'); chip.id = 'pnpAtivo'; chip.className = 'pnpAtivo glass'; chip.type = 'button'; var top = document.querySelector('.top'); if (top) top.appendChild(chip); chip.onclick = function () { at = pedidos.filter(function (p) { return ATIVO[p.status]; }); at.length === 1 ? abrirDetalhe(at[0].numero) : abrirLista(); }; }
-    if (!at.length) { chip.hidden = true; } else { var p = at[0], s = ST[p.status]; chip.hidden = false; chip.innerHTML = '<span>' + s.e + '</span><b>Pedido #' + p.numero + '</b><i class="pnpChip ' + s.c + '">' + s.t + '</i>' + (at.length > 1 ? '<small>+' + (at.length - 1) + '</small>' : '') + '<em>›</em>'; }
+    if (!at.length) { chip.hidden = true; } else { var p = at[0], s = stVis(p); chip.hidden = false; chip.innerHTML = '<span>' + s.e + '</span><b>Pedido #' + p.numero + '</b><i class="pnpChip ' + s.c + '">' + s.t + '</i>' + (at.length > 1 ? '<small>+' + (at.length - 1) + '</small>' : '') + '<em>›</em>'; }
     var badge = document.querySelector('.pnpT [data-aba="pedidos"] .n'); if (badge) { badge.textContent = at.length; badge.hidden = !at.length; }
     if (at.length) ligarAtualizacao();
   }
