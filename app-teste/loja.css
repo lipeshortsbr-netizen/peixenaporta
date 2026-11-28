@@ -1,0 +1,100 @@
+/* Peixe na Porta · app de PEDIDOS (loja.js) — mesmas cores e vidro do cardápio */
+.card.pnp-esg .add{opacity:.55;filter:grayscale(.6)}
+.card.pnp-esg::after{content:"Esgotado nesta sexta";position:absolute;z-index:6;top:14px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;color:#fff;background:rgba(255,122,107,.85);box-shadow:0 0 18px rgba(255,122,107,.5);white-space:nowrap}
+.pnpFechado{margin:12px auto 0;max-width:34ch;padding:10px 14px;border-radius:16px;font-size:13.5px;font-weight:600;color:#ffe2b0}
+
+/* checkout */
+.pnpPagBox{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);margin-bottom:6px}
+.pnpPagBox small{color:var(--mute);font-size:12.5px}
+.pnpTroco i{font-style:normal;text-transform:none;letter-spacing:0;opacity:.7}
+.pnpEmBreve{font-size:12px;color:var(--mute);margin:4px 2px 0}
+.pnpErro{margin:12px 0 0;padding:11px 13px;border-radius:14px;font-size:13.5px;font-weight:600;color:#ffd9d4;background:rgba(255,122,107,.14);border:1px solid rgba(255,122,107,.45)}
+.pnpWaAlt{display:block;margin:14px 0 4px;text-align:center;font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.wa a.pnpEnviando{opacity:.75;pointer-events:none}
+
+/* chip do pedido em andamento (dentro do cabeçalho fixo) */
+.pnpAtivo{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:9px 12px;border-radius:18px;font-size:13.5px;color:#fff;text-align:left;animation:pnpIn .45s both}
+.pnpAtivo[hidden]{display:none}
+.pnpAtivo b{flex:1;min-width:0}.pnpAtivo small{font-size:11px;color:var(--mute)}.pnpAtivo em{font-style:normal;font-size:20px;line-height:1;color:var(--ice)}
+.pnpChip{display:inline-flex;align-items:center;font-style:normal;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.pnpChip.amb{color:#2a1a00;background:#ffc062}.pnpChip.azul{color:#02132f;background:var(--glow)}.pnpChip.verde{color:#02261a;background:#4ef0a5}.pnpChip.fim{color:#d9ffef;background:rgba(78,240,165,.2)}.pnpChip.verm{color:#fff;background:rgba(255,122,107,.8)}
+
+/* atalhos no fim do cardápio (navegador; nada fixo no pé da tela por causa da barra do Safari) */
+.pnpAtalhos{display:flex;gap:10px;justify-content:center;padding:12px 16px 0}
+.pnpAtalhos button{display:flex;align-items:center;gap:7px;padding:11px 16px;border-radius:999px;font-size:13.5px;font-weight:700;color:#fff}
+.pnpAtalhos svg{width:18px;height:18px}
+
+/* telas: Meus pedidos, Pedido, Perfil */
+html.pnpS-aberta,html.pnpS-aberta body{overflow:hidden}
+.pnpS{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;background:radial-gradient(120% 50% at 50% 0%,rgba(22,115,230,.35),transparent 60%),#020b1f;transform:translateY(16px);opacity:0;visibility:hidden;transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.2,1),visibility 0s .4s}
+.pnpS{pointer-events:none}/* fechando: já não segura o toque enquanto some */
+.pnpS.on{pointer-events:auto;transform:none;opacity:1;visibility:visible;transition:opacity .3s,transform .4s cubic-bezier(.2,.9,.2,1)}
+.pnpS-h{display:flex;align-items:center;gap:8px;margin:calc(env(safe-area-inset-top,0px) + 10px) max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px));padding:7px;border-radius:22px}
+.pnpS-h h2{flex:1;margin:0;text-align:center;font-family:var(--display);font-weight:800;font-size:19px;letter-spacing:-.01em}
+.pnpS-v,.pnpS-x{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.pnpS-v{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2)}.pnpS-v svg{width:22px;height:22px}
+.pnpS-b{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px max(16px,env(safe-area-inset-left,0px)) calc(40px + env(safe-area-inset-bottom,0px));max-width:520px;width:100%;margin:0 auto}
+.pnpS-b>*{animation:pnpIn .4s cubic-bezier(.2,.9,.2,1) both}
+.pnpSec{font-family:var(--display);font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:18px 4px 10px}
+.pnpP{display:flex;flex-direction:column;gap:5px;width:100%;margin-bottom:10px;padding:14px 15px;border-radius:22px;text-align:left;color:#fff}
+.pnpP-t{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px}
+.pnpP-d,.pnpP-i{font-size:13px;color:var(--mute)}.pnpP-i{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pnpP-v{font-size:13.5px}
+.pnpVazio{text-align:center;padding:50px 20px}.pnpVazio>span{font-size:52px;display:block;margin-bottom:8px}.pnpVazio h3{font-family:var(--display);font-size:22px;margin:0 0 6px}.pnpVazio p{color:var(--mute);margin:0 auto 18px;max-width:30ch;line-height:1.45}
+.pnpBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:999px;font-weight:700;font-size:15.5px;color:#fff;background:linear-gradient(180deg,#52c3ff,#1673e6);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 24px rgba(63,180,255,.5)}
+.pnpBtn[disabled]{opacity:.6}
+.pnpBtn2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border-radius:999px;font-weight:700;font-size:14.5px;color:#fff;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
+.pnpBtn2 svg{width:19px;height:19px}.pnpBtn2.wa{color:#d9ffef;border-color:rgba(78,240,165,.45)}.pnpBtn2.sair{color:#ffb4aa;border-color:rgba(255,122,107,.4)}
+.pnpOk{margin:0 0 12px;padding:11px 14px;border-radius:16px;font-size:13.5px;font-weight:600;color:#d9ffef;background:rgba(78,240,165,.12);border:1px solid rgba(78,240,165,.4)}
+.pnpHero{text-align:center;padding:22px 16px 18px;margin-bottom:6px;border-radius:26px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12)}
+.pnpHero-e{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:40px;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.25),rgba(63,180,255,.15));box-shadow:0 0 0 1px rgba(255,255,255,.2),0 0 36px rgba(63,180,255,.45)}
+.pnpHero.vivo .pnpHero-e{animation:pnpVivo 2s ease-in-out infinite}
+@keyframes pnpVivo{50%{box-shadow:0 0 0 8px rgba(63,180,255,.12),0 0 50px rgba(63,180,255,.7)}}
+.pnpHero.amb .pnpHero-e{box-shadow:0 0 0 1px rgba(255,255,255,.2),0 0 36px rgba(255,179,64,.5)}
+.pnpHero.verde .pnpHero-e,.pnpHero.fim .pnpHero-e{box-shadow:0 0 0 1px rgba(255,255,255,.2),0 0 36px rgba(78,240,165,.55)}
+.pnpHero.verm .pnpHero-e{box-shadow:0 0 0 1px rgba(255,255,255,.2),0 0 30px rgba(255,122,107,.5)}
+.pnpHero h3{font-family:var(--display);font-weight:800;font-size:25px;margin:0 0 6px;letter-spacing:-.02em}
+.pnpHero p{margin:0 auto;max-width:32ch;color:var(--mute);font-size:14.5px;line-height:1.45}
+.pnpPassos{list-style:none;margin:14px 0;padding:0 6px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.pnpPassos li{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11.5px;line-height:1.25;color:var(--mute);position:relative}
+.pnpPassos li i{width:14px;height:14px;border-radius:50%;background:#0b2350;border:2px solid rgba(255,255,255,.25);position:relative;z-index:1}
+.pnpPassos li:not(:first-child)::before{content:"";position:absolute;top:6px;right:50%;width:100%;height:3px;background:rgba(255,255,255,.14)}
+.pnpPassos li.ok i{background:var(--glow);border-color:#fff;box-shadow:0 0 12px var(--glow)}
+.pnpPassos li.ok::before{background:var(--glow)!important}
+.pnpPassos li.agora span{color:#fff;font-weight:700}
+.pnpPassos small{font-size:11px;color:var(--ice);min-height:13px}
+.pnpAv{margin:12px 0;padding:14px;border-radius:20px}.pnpAv b{display:block;font-size:15px;margin-bottom:4px}.pnpAv p{margin:0 0 12px;color:var(--mute);font-size:13.5px;line-height:1.45}
+.pnpAv.forte{border-color:rgba(63,180,255,.7)!important;box-shadow:0 0 30px rgba(63,180,255,.35)}
+.pnpBloco{margin:12px 0;padding:14px 15px;border-radius:22px}
+.pnpBloco hr{border:0;border-top:1px solid rgba(255,255,255,.12);margin:10px 0}
+.pnpBloco label{display:block;margin-bottom:10px}.pnpBloco .lbl{display:block;margin:0 0 6px}
+.pnpLinha{display:flex;justify-content:space-between;gap:12px;padding:5px 0;font-size:14px}
+.pnpLinha span{color:var(--mute)}.pnpLinha span small{opacity:.8}.pnpLinha b{text-align:right}
+.pnpTot{font-size:17px;padding-top:9px}.pnpTot span{color:#fff;font-weight:700}
+.pnpObs{margin-top:8px;padding:9px 11px;border-radius:12px;font-size:13.5px;background:rgba(255,179,64,.1);border:1px solid rgba(255,179,64,.3)}
+.pnpMut{margin:0 0 12px;color:var(--mute);font-size:13px}.pnpOkTxt{margin:0;color:#bff5dc}
+
+/* barra de abas — só no app instalado */
+/* .pnpT.glass: a classe .glass do cardápio põe position:relative e vem depois; aqui vence */
+.pnpT,.pnpT.glass{position:fixed;z-index:95;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:calc(100% - 28px);max-width:420px;display:flex;justify-content:space-around;padding:6px;border-radius:26px}
+.pnpT button{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;border-radius:20px;font-size:11.5px;font-weight:600;color:var(--mute);transition:.25s}
+.pnpT svg{width:23px;height:23px}
+.pnpT button[aria-current="page"]{color:#fff;background:linear-gradient(180deg,rgba(63,180,255,.45),rgba(22,115,230,.35));box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 18px rgba(63,180,255,.45)}
+.pnpT .n{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;font-style:normal;font-size:11px;font-weight:800;line-height:18px;color:#2a1a00;background:#ffc062}
+.pnpT .n[hidden]{display:none}
+/* app: "Seu pedido" no topo, dentro do cabeçalho fixo */
+html.pnp-app .pill{position:relative;left:auto;bottom:auto;transform:none;width:100%;max-width:none;margin-top:8px;display:none}
+html.pnp-app .pill.on{display:flex}
+html.pnp-app .pill.bump{animation:pnpBump .5s}
+@keyframes pnpBump{40%{transform:scale(1.03)}}
+/* escondidos de verdade acima da barra de abas (senão o botão verde cobre o "Revisar") */
+html.pnp-app.pnp-sheet .pnpT{transform:translate(-50%,170%)}
+.pnpT{transition:transform .4s cubic-bezier(.2,.9,.2,1)}
+html.pnp-app .info{padding-bottom:230px}
+/* app: card do prato cabe entre o cabeçalho e as abas (o "Adicionar" não fica escondido) */
+html.pnp-app .lead{padding-top:4px}html.pnp-app .lead h1{font-size:clamp(22px,6.4vw,28px)}html.pnp-app .lead p{display:none}
+html.pnp-app .stage{padding-top:14px}
+html.pnp-app .card{max-height:calc(100dvh - 370px);min-height:400px}
+html.pnp-app.pnp-carrinho .card{max-height:calc(100dvh - 440px)}
+html.pnp-app .pnpS-b{padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
+

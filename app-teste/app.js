@@ -297,6 +297,7 @@
   function granted() {
     if (grantedOnce) return; grantedOnce = true;
     save({ notif: 1, later: 0 });
+    if (window.pnpInscrever) window.pnpInscrever(); // registra este celular no servidor (avisos de pedido e cupons)
     testNotify(); show('done');
     setTimeout(function () { grantedOnce = false; }, 1500);
   }
@@ -360,5 +361,7 @@
   }
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root) later(); });
   cta();
-  setTimeout(auto, D.standalone ? 600 : 1800);
+  // o app de pedidos (loja.js) abre o guia quando precisa (ex.: iPhone sem o app instalado)
+  window.pnpGuia = { abrir: function () { start(true); }, standalone: D.standalone, ios: D.os === 'ios' };
+  if (!/[?&]pedido=/.test(location.search)) setTimeout(auto, D.standalone ? 600 : 1800);
 })();
