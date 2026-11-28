@@ -153,7 +153,8 @@
     var top = D.ipad, s, novo = D.iosVer >= 2600;
     var SHARE = T('Compartilhar', 'Share'), HOME = T('Adicionar à Tela de Início', 'Add to Home Screen'), ADD = T('Adicionar', 'Add');
     if (novo) {
-      s = '<li><span>Toque em ' + k(I.more) + ', à direita do endereço' + (top ? ' (no alto)' : '') + '</span></li>' +
+      // testado no iPhone do dono (28/11): o caminho é pelos três tracinhos à ESQUERDA do endereço
+      s = '<li><span>Toque nos ' + k(I.menu) + ' à esquerda do endereço' + (top ? ' (no alto)' : '') + ' <small style="display:block;opacity:.8">em alguns iPhones é o ' + k(I.more) + ', à direita</small></span></li>' +
         '<li><span>Toque em ' + k(I.share) + ' <b>' + SHARE + '</b></span></li>' +
         '<li><span>Role e toque em ' + k(I.add) + ' <b>' + HOME + '</b></span></li>' +
         '<li><span>Deixe ' + k(I.toggle) + ' <b>' + T('Abrir como App Web', 'Open as Web App') + '</b> ligado e toque em <b>' + ADD + '</b></span></li>';
@@ -164,14 +165,14 @@
     }
     // desenho da barra do Safari com o botão certo piscando
     var bar = top ? '' : '<span class="pnpG-ex">A barra do Safari, aqui embaixo:</span>' + (novo
-      ? '<div class="pnpG-bar" aria-hidden="true"><span class="b">‹</span><span class="u">peixenaporta.com.br</span><span class="m">' + I.more + '</span></div>'
+      ? '<div class="pnpG-bar" aria-hidden="true"><span class="b">‹</span><span class="u"><span class="m">' + I.menu + '</span><span class="t">peixenaporta.com.br</span></span><span class="b">' + I.more + '</span></div>'
       : '<div class="pnpG-bar old" aria-hidden="true"><span class="b">‹</span><span class="b">›</span><span class="m">' + I.share + '</span><span class="b">' + I.book + '</span><span class="b">' + I.tabs + '</span></div>');
     var warn = D.iosVer && D.iosVer < 1604 ? '<p class="pnpG-warn">Seu iPhone instala o app, mas só recebe avisos a partir do iOS 16.4. Para atualizar: <b>' + T('Ajustes › Geral › Atualização de Software', 'Settings › General › Software Update') + '</b>.</p>' : '';
     return '<h2>Adicione à sua tela de início</h2>' +
       '<p class="sub">No iPhone, o app é instalado pelo Safari. São ' + (novo ? '4' : '3') + ' toques:</p>' +
       bar + '<ol class="pnpG-howto">' + s + '</ol>' + warn +
       btn('Já adicionei', 'data-go="iosNext"') + btn2('Agora não', 'data-later') +
-      (novo ? '<p class="pnpG-note">Abriu a tela das abas (páginas em miniatura)? Toque na página para voltar e procure o ' + k(I.more) + ' ao lado do endereço. Se o ' + k(I.share) + ' já aparecer na barra, comece por ele.</p>' : '');
+      (novo ? '<p class="pnpG-note">Abriu a tela das abas (páginas em miniatura)? Toque na página para voltar e procure os ' + k(I.menu) + ' no endereço. Se o ' + k(I.share) + ' já aparecer na barra, comece por ele.</p>' : '');
   }
   function vIosOther() {
     return '<h2>Adicione à sua tela de início</h2>' +
@@ -225,7 +226,7 @@
     var body = root.querySelector('.pnpG-body');
     body.innerHTML = stepsBar(step) + V[step](o);
     var fl = root.querySelector('.pnpG-flash'); fl.classList.remove('on'); fl.textContent = '';
-    setArrow(step === 'install' && D.os === 'ios' && !D.inapp && !D.iosOther && !D.ipad ? (D.iosVer >= 2600 ? 'right' : 'center') : '');
+    setArrow(step === 'install' && D.os === 'ios' && !D.inapp && !D.iosOther && !D.ipad ? (D.iosVer >= 2600 ? 'left' : 'center') : '');
     if (!root.classList.contains('on')) {
       document.documentElement.classList.add('pnpG-lock');
       requestAnimationFrame(function () { requestAnimationFrame(function () { root && root.classList.add('on'); }); });

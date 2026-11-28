@@ -76,6 +76,9 @@ html.pnpG-lock,html.pnpG-lock body{overflow:hidden}
 .pnpG-bar .m{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#0a64d8;background:#fff;box-shadow:0 0 0 3px var(--glow,#3fb4ff),0 0 18px var(--glow,#3fb4ff);animation:pnpPulse 1.3s ease-in-out infinite}
 .pnpG-bar .m svg{width:20px;height:20px}
 .pnpG-bar.old{justify-content:space-around}
+.pnpG-bar .u .m{width:30px;height:30px;margin:-4px 0 -4px -5px}.pnpG-bar .u .m svg{width:17px;height:17px}
+.pnpG-bar .u:has(.m){overflow:visible;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px}
+.pnpG-bar .u .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:center;padding-right:24px}
 @keyframes pnpPulse{50%{box-shadow:0 0 0 7px rgba(63,180,255,.35),0 0 28px var(--glow,#3fb4ff)}}
 
 /* seta que aponta para o botão do Safari (barra de baixo) */
@@ -83,6 +86,7 @@ html.pnpG-lock,html.pnpG-lock body{overflow:hidden}
 .pnpG-arrow b{font-size:34px;line-height:1;color:var(--glow,#3fb4ff);filter:drop-shadow(0 0 10px rgba(63,180,255,.9));animation:pnpBob 1.1s ease-in-out infinite}
 .pnpG-arrow.on{display:flex}
 .pnpG-arrow.right{right:12px}
+.pnpG-arrow.left{left:16%}
 .pnpG-arrow.center{left:50%;transform:translateX(-50%)}
 @keyframes pnpBob{50%{transform:translateY(7px)}}
 

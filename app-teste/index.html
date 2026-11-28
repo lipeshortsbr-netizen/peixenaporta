@@ -21,7 +21,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=Yellowtail&display=swap">
-<link rel="stylesheet" href="/app-teste/app.css?v=2">
+<link rel="stylesheet" href="/app-teste/app.css?v=3">
 </head>
 <body>
 <style>
@@ -206,7 +206,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sheet{position:fixed;z-index:50;left:50%;bottom:0;width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;transform:translate(-50%,105%);border-radius:30px 30px 0 0;transition:transform .55s cubic-bezier(.2,.9,.2,1);
   padding-block:10px calc(110px + env(safe-area-inset-bottom,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));background:linear-gradient(180deg,rgba(18,58,120,.72),rgba(4,20,50,.88))}
 .sheet.on{transform:translate(-50%,0)}
-.grab{width:42px;height:5px;border-radius:9px;background:rgba(255,255,255,.35);margin:0 auto 14px}
+.grab{width:42px;height:5px;border-radius:9px;background:rgba(255,255,255,.35);margin:0 auto 14px;box-shadow:0 0 0 14px transparent}
+.sheet{overscroll-behavior:contain}
+.shx{position:sticky;top:0;float:right;z-index:3;width:40px;height:40px;margin:-4px -4px 0 8px;border-radius:50%;display:grid;place-items:center;font-size:16px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .sheet h3{font-family:var(--display);font-weight:800;font-size:26px;margin:0 0 14px;letter-spacing:-.02em}
 .li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1)}
 .li img{width:46px;height:46px;border-radius:14px;object-fit:cover}
@@ -273,6 +275,7 @@ select.in option{color:#000}
 <div class="scrim" id="scrim"></div>
 <section class="sheet glass" id="sheet" aria-hidden="true">
   <div class="grab"></div>
+  <button class="shx" id="shx" type="button" aria-label="Fechar e voltar ao cardápio">✕</button>
   <h3>Seu pedido</h3>
   <div id="lines"></div>
   <span class="lbl">Como receber</span>
@@ -402,7 +405,14 @@ function msg(){let m='Olá, Peixe na Porta! Quero reservar:\n\n';Object.keys(car
 $('mode').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('mode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('endWrap').hidden=mode!=='entrega';$('where').hidden=mode==='entrega';render()});
 function open(){render();['sheet','scrim','waBar'].forEach(i=>$(i).classList.add('on'));$('sheet').setAttribute('aria-hidden','false')}
 function close(){['sheet','scrim','waBar'].forEach(i=>$(i).classList.remove('on'));$('sheet').setAttribute('aria-hidden','true')}
-$('openCo').onclick=open;$('scrim').onclick=close;
+$('openCo').onclick=open;$('scrim').onclick=close;$('shx').onclick=close;
+// fechar "Seu pedido" arrastando o topo para baixo (ou Esc)
+(()=>{const s=$('sheet');let y0=null,dy=0;
+ s.addEventListener('touchstart',e=>{if(s.scrollTop>0||e.target.closest('input,textarea,select,button'))return;if(e.touches[0].clientY-s.getBoundingClientRect().top>90)return;y0=e.touches[0].clientY;dy=0;s.style.transition='none'},{passive:true});
+ s.addEventListener('touchmove',e=>{if(y0===null)return;dy=Math.max(0,e.touches[0].clientY-y0);if(dy>0)e.preventDefault();s.style.transform=`translate(-50%,${dy}px)`},{passive:false});
+ const end=()=>{if(y0===null)return;y0=null;s.style.transition='';s.style.transform='';if(dy>80)close();dy=0};
+ s.addEventListener('touchend',end);s.addEventListener('touchcancel',end);
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&s.classList.contains('on'))close()})})();
 
 // horário Bahia
 (()=>{const n=new Date(new Date().toLocaleString('en-US',{timeZone:'America/Bahia'})),h=n.getHours()+n.getMinutes()/60;
@@ -424,6 +434,6 @@ $('openCo').onclick=open;$('scrim').onclick=close;
   x.globalAlpha=1;if(!reduce)requestAnimationFrame(f)}requestAnimationFrame(f)})();
 </script>
 
-<script src="/app-teste/app.js?v=2" defer></script>
+<script src="/app-teste/app.js?v=3" defer></script>
 </body>
 </html>
