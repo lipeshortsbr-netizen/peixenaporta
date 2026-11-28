@@ -1,0 +1,18 @@
+{
+  "id": "/app-teste/",
+  "name": "Peixe na Porta",
+  "short_name": "Peixe na Porta",
+  "description": "Cardápio, cupons e o aviso do almoço de sexta da Peixe na Porta.",
+  "lang": "pt-BR",
+  "start_url": "/app-teste/?origem=app",
+  "scope": "/app-teste/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020b1f",
+  "theme_color": "#020b1f",
+  "icons": [
+    { "src": "/app-teste/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/app-teste/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/app-teste/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
