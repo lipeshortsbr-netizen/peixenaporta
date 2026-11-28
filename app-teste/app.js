@@ -8,6 +8,9 @@
   var BASE = '/app-teste/', ICON = BASE + 'icons/icon-192.png', BADGE = BASE + 'icons/badge-96.png', KEY = 'pnp_guia_v1';
   var qs = new URLSearchParams(location.search), ua = navigator.userAgent, SIM = (qs.get('simular') || '').toLowerCase();
   var LINK = location.origin + BASE + '?guia=1';
+  // Nomes dos botões do SISTEMA na língua do celular (iPhone em inglês mostra "Share", não "Compartilhar")
+  var EN = qs.get('lang') ? qs.get('lang') === 'en' : /^en/i.test(navigator.language || '');
+  function T(pt, en) { return EN ? en : pt; }
 
   // ---------- aparelho ----------
   function ver(m) { return m ? (+m[1]) * 100 + (+(m[2] || 0)) : 0; }
@@ -66,7 +69,9 @@
     add: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><path d="M12 8v8M8 12h8"/></svg>',
     dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2.1"/><circle cx="12" cy="12" r="2.1"/><circle cx="12" cy="19" r="2.1"/></svg>',
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
-    toggle: '<svg class="tg" viewBox="0 0 34 20"><rect width="34" height="20" rx="10" fill="#34c759"/><circle cx="24" cy="10" r="8" fill="#fff"/></svg>'
+    toggle: '<svg class="tg" viewBox="0 0 34 20"><rect width="34" height="20" rx="10" fill="#34c759"/><circle cx="24" cy="10" r="8" fill="#fff"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5Z"/><path d="M12 6.5V20"/></svg>',
+    tabs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="7.5" width="13" height="13" rx="2.5"/><path d="M7.5 4.5h10a3 3 0 0 1 3 3v10"/></svg>'
   };
   function k(svg) { return '<span class="k">' + svg + '</span>'; }
   function appIcon() { return '<div class="pnpG-app"><img src="' + ICON + '" alt=""><span>Peixe na Porta</span></div>'; }
@@ -109,7 +114,7 @@
         '<span class="pnpG-ex">Exemplo de aviso</span>' +
         '<div class="pnpG-notif" aria-hidden="true"><img src="' + ICON + '" alt=""><div><small>Peixe na Porta · agora</small><b>🐟 O almoço de sexta abriu!</b><span>Garanta sua moqueca até as 13h.</span></div></div>' +
         btn('🔔 Ativar avisos', 'data-act="ask"') +
-        '<p class="pnpG-note">O celular vai perguntar: toque em <b>Permitir</b>.</p>' + btn2('Agora não', 'data-later');
+        '<p class="pnpG-note">O celular vai perguntar: toque em <b>' + T('Permitir', 'Allow') + '</b>.</p>' + btn2('Agora não', 'data-later');
     },
     done: function (o) {
       return '<div class="pnpG-check">✓</div>' +
@@ -119,9 +124,10 @@
     },
     blocked: function () {
       var s;
-      if (D.os === 'ios') s = '<li>Abra os <b>Ajustes</b> do iPhone</li><li>Toque em <b>Notificações</b> e depois em <b>Peixe na Porta</b></li><li>Ligue <b>Permitir Notificações</b></li>';
-      else if (D.standalone) s = '<li>Segure o dedo no ícone da <b>Peixe na Porta</b> na sua tela</li><li>Toque em <b>Informações do app</b> (ⓘ)</li><li>Toque em <b>Notificações</b> e ligue</li>';
-      else s = '<li>Toque no ícone à esquerda do endereço do site</li><li>Toque em <b>Permissões</b> ou <b>Notificações</b></li><li>Escolha <b>Permitir</b></li>';
+      var NOT = T('Notificações', 'Notifications');
+      if (D.os === 'ios') s = '<li>Abra os <b>' + T('Ajustes', 'Settings') + '</b> do iPhone</li><li>Toque em <b>' + NOT + '</b> e depois em <b>Peixe na Porta</b></li><li>Ligue <b>' + T('Permitir Notificações', 'Allow Notifications') + '</b></li>';
+      else if (D.standalone) s = '<li>Segure o dedo no ícone da <b>Peixe na Porta</b> na sua tela</li><li>Toque em <b>' + T('Informações do app', 'App info') + '</b> (ⓘ)</li><li>Toque em <b>' + NOT + '</b> e ligue</li>';
+      else s = '<li>Toque no ícone à esquerda do endereço do site</li><li>Toque em <b>' + T('Permissões', 'Permissions') + '</b> ou <b>' + NOT + '</b></li><li>Escolha <b>' + T('Permitir', 'Allow') + '</b></li>';
       return '<h2>Os avisos estão bloqueados</h2><p class="sub">Tudo bem, dá para ligar de novo em 3 passos:</p>' +
         '<ol class="pnpG-howto">' + s + '</ol>' + btn('Já liguei', 'data-act="recheck"') + btn2('Agora não', 'data-later');
     }
@@ -134,39 +140,45 @@
   }
   function vMenu(o) {
     var s;
-    if (D.samsung) s = '<li>Toque no ' + k(I.menu) + ' na barra de baixo</li><li>Toque em <b>Adicionar página a</b></li><li>Escolha <b>Tela inicial</b></li>';
-    else if (D.os === 'pc') s = '<li>Na barra de endereço, clique no ícone de <b>Instalar</b> (um monitor com seta)</li><li>Confirme em <b>Instalar</b></li>';
-    else s = '<li>Toque nos ' + k(I.dots) + ' no canto de cima, à direita</li><li>Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b></li><li>Confirme em <b>Instalar</b></li>';
+    var INST = T('Instalar', 'Install');
+    if (D.samsung) s = '<li>Toque no ' + k(I.menu) + ' na barra de baixo</li><li>Toque em <b>' + T('Adicionar página a', 'Add page to') + '</b></li><li>Escolha <b>' + T('Tela inicial', 'Home screen') + '</b></li>';
+    else if (D.os === 'pc') s = '<li>Na barra de endereço, clique no ícone de <b>' + INST + '</b> (um monitor com seta)</li><li>Confirme em <b>' + INST + '</b></li>';
+    else s = '<li>Toque nos ' + k(I.dots) + ' no canto de cima, à direita</li><li>Toque em <b>' + T('Instalar app', 'Install app') + '</b> ou <b>' + T('Adicionar à tela inicial', 'Add to Home screen') + '</b></li><li>Confirme em <b>' + INST + '</b></li>';
     return '<h2>' + (o && o.dismissed ? 'Tudo bem! Quando quiser:' : 'Instale pelo menu do navegador') + '</h2>' +
       '<p class="sub">Leva 10 segundos:</p><ol class="pnpG-howto">' + s + '</ol>' +
       btn('Pronto, já instalei', 'data-go="notify"') + btn2('Pular e só ativar os avisos', 'data-go="notify"') +
       '<p class="pnpG-note">Já tem o app? Abra pelo ícone da Peixe na Porta na sua tela.</p>';
   }
   function vIosSafari() {
-    var top = D.ipad, s;
-    if (D.iosVer >= 2600) {
-      s = '<li><span>Toque em ' + k(I.more) + ' na barra do Safari' + (top ? ', no alto' : ', aqui embaixo') + '</span></li>' +
-        '<li><span>Toque em ' + k(I.share) + ' <b>Compartilhar</b></span></li>' +
-        '<li><span>Role e toque em ' + k(I.add) + ' <b>Adicionar à Tela de Início</b></span></li>' +
-        '<li><span>Deixe ' + k(I.toggle) + ' <b>Abrir como App Web</b> ligado e toque em <b>Adicionar</b></span></li>';
+    var top = D.ipad, s, novo = D.iosVer >= 2600;
+    var SHARE = T('Compartilhar', 'Share'), HOME = T('Adicionar à Tela de Início', 'Add to Home Screen'), ADD = T('Adicionar', 'Add');
+    if (novo) {
+      s = '<li><span>Toque em ' + k(I.more) + ', à direita do endereço' + (top ? ' (no alto)' : '') + '</span></li>' +
+        '<li><span>Toque em ' + k(I.share) + ' <b>' + SHARE + '</b></span></li>' +
+        '<li><span>Role e toque em ' + k(I.add) + ' <b>' + HOME + '</b></span></li>' +
+        '<li><span>Deixe ' + k(I.toggle) + ' <b>' + T('Abrir como App Web', 'Open as Web App') + '</b> ligado e toque em <b>' + ADD + '</b></span></li>';
     } else {
-      s = '<li><span>Toque em ' + k(I.share) + ' <b>Compartilhar</b>' + (top ? ', no alto' : ', na barra de baixo') + '</span></li>' +
-        '<li><span>Role e toque em ' + k(I.add) + ' <b>Adicionar à Tela de Início</b></span></li>' +
-        '<li><span>Toque em <b>Adicionar</b>, no canto de cima</span></li>';
+      s = '<li><span>Toque em ' + k(I.share) + ' <b>' + SHARE + '</b>' + (top ? ', no alto' : ', na barra de baixo') + '</span></li>' +
+        '<li><span>Role e toque em ' + k(I.add) + ' <b>' + HOME + '</b></span></li>' +
+        '<li><span>Toque em <b>' + ADD + '</b>, no canto de cima</span></li>';
     }
-    var warn = D.iosVer && D.iosVer < 1604 ? '<p class="pnpG-warn">Seu iPhone instala o app, mas só recebe avisos a partir do iOS 16.4. Para atualizar: <b>Ajustes › Geral › Atualização de Software</b>.</p>' : '';
+    // desenho da barra do Safari com o botão certo piscando
+    var bar = top ? '' : '<span class="pnpG-ex">A barra do Safari, aqui embaixo:</span>' + (novo
+      ? '<div class="pnpG-bar" aria-hidden="true"><span class="b">‹</span><span class="u">peixenaporta.com.br</span><span class="m">' + I.more + '</span></div>'
+      : '<div class="pnpG-bar old" aria-hidden="true"><span class="b">‹</span><span class="b">›</span><span class="m">' + I.share + '</span><span class="b">' + I.book + '</span><span class="b">' + I.tabs + '</span></div>');
+    var warn = D.iosVer && D.iosVer < 1604 ? '<p class="pnpG-warn">Seu iPhone instala o app, mas só recebe avisos a partir do iOS 16.4. Para atualizar: <b>' + T('Ajustes › Geral › Atualização de Software', 'Settings › General › Software Update') + '</b>.</p>' : '';
     return '<h2>Adicione à sua tela de início</h2>' +
-      '<p class="sub">No iPhone, o app é instalado pelo Safari. São ' + (D.iosVer >= 2600 ? '4' : '3') + ' toques:</p>' +
-      '<ol class="pnpG-howto">' + s + '</ol>' + warn +
+      '<p class="sub">No iPhone, o app é instalado pelo Safari. São ' + (novo ? '4' : '3') + ' toques:</p>' +
+      bar + '<ol class="pnpG-howto">' + s + '</ol>' + warn +
       btn('Já adicionei', 'data-go="iosNext"') + btn2('Agora não', 'data-later') +
-      (D.iosVer >= 2600 ? '<p class="pnpG-note">Se o ' + k(I.share) + ' já aparecer na barra, comece por ele.</p>' : '');
+      (novo ? '<p class="pnpG-note">Abriu a tela das abas (páginas em miniatura)? Toque na página para voltar e procure o ' + k(I.more) + ' ao lado do endereço. Se o ' + k(I.share) + ' já aparecer na barra, comece por ele.</p>' : '');
   }
   function vIosOther() {
     return '<h2>Adicione à sua tela de início</h2>' +
       '<p class="sub">' + (D.iosChrome ? 'No Chrome do iPhone:' : 'Neste navegador:') + '</p>' +
-      '<ol class="pnpG-howto"><li><span>Toque em ' + k(I.share) + ' <b>Compartilhar</b>, ao lado do endereço</span></li>' +
-      '<li><span>Toque em ' + k(I.add) + ' <b>Adicionar à Tela de Início</b> (se não aparecer, toque em <b>Mais</b>)</span></li>' +
-      '<li><span>Toque em <b>Adicionar</b></span></li></ol>' +
+      '<ol class="pnpG-howto"><li><span>Toque em ' + k(I.share) + ' <b>' + T('Compartilhar', 'Share') + '</b>, ao lado do endereço</span></li>' +
+      '<li><span>Toque em ' + k(I.add) + ' <b>' + T('Adicionar à Tela de Início', 'Add to Home Screen') + '</b> (se não aparecer, toque em <b>' + T('Mais', 'More') + '</b>)</span></li>' +
+      '<li><span>Toque em <b>' + T('Adicionar', 'Add') + '</b></span></li></ol>' +
       btn('Já adicionei', 'data-go="iosNext"') + btn2('Copiar o link para abrir no Safari', 'data-act="copy"', true) +
       '<p class="pnpG-note">No <b>Safari</b> é o jeito mais fácil.</p>';
   }
@@ -175,7 +187,7 @@
     return '<h2>Abra no Chrome para instalar</h2>' +
       '<p class="sub">Você está dentro do ' + n + ', e ele não deixa instalar apps. É só abrir no Chrome:</p>' +
       btn('Abrir no Chrome', 'data-act="out"') +
-      '<ol class="pnpG-howto plain" style="margin-top:14px"><li><span>Não abriu? Toque nos ' + k(I.dots) + ' no canto de cima</span></li><li><span>Toque em <b>Abrir no Chrome</b> ou <b>Abrir no navegador</b></span></li></ol>' +
+      '<ol class="pnpG-howto plain" style="margin-top:14px"><li><span>Não abriu? Toque nos ' + k(I.dots) + ' no canto de cima</span></li><li><span>Toque em <b>' + T('Abrir no Chrome', 'Open in Chrome') + '</b> ou <b>' + T('Abrir no navegador', 'Open in browser') + '</b></span></li></ol>' +
       btn2('Copiar o link', 'data-act="copy"', true);
   }
   function vInappIos() {
@@ -183,7 +195,7 @@
     return '<h2>Abra no Safari para instalar</h2>' +
       '<p class="sub">Você está dentro do ' + n + ', e ele não deixa instalar apps. É só abrir no Safari:</p>' +
       btn('Abrir no Safari', 'data-act="out"') +
-      '<ol class="pnpG-howto plain" style="margin-top:14px"><li><span>Não abriu? Toque em ' + k(I.more) + ' no canto de cima, à direita</span></li><li><span>Toque em <b>Abrir no navegador externo</b></span></li></ol>' +
+      '<ol class="pnpG-howto plain" style="margin-top:14px"><li><span>Não abriu? Toque em ' + k(I.more) + ' no canto de cima, à direita</span></li><li><span>Toque em <b>' + T('Abrir no navegador externo', 'Open in external browser') + '</b></span></li></ol>' +
       btn2('Copiar o link', 'data-act="copy"', true);
   }
 

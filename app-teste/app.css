@@ -68,6 +68,16 @@ html.pnpG-lock,html.pnpG-lock body{overflow:hidden}
 .pnpG-flash{min-height:0;margin:10px 0 0;text-align:center;font-size:13.5px;font-weight:600;color:#fff;opacity:0;transition:opacity .25s}
 .pnpG-flash.on{opacity:1}
 
+/* desenho da barra do Safari com o botão certo piscando */
+.pnpG-bar{display:flex;align-items:center;gap:6px;margin:0 auto 14px;max-width:330px;padding:6px 7px;border-radius:999px;background:rgba(246,249,255,.95);color:#1c1c1e;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.pnpG-bar .b{flex:none;width:30px;height:30px;display:grid;place-items:center;font-size:24px;line-height:1;color:#8a8a8e}
+.pnpG-bar .b svg{width:20px;height:20px}
+.pnpG-bar .u{flex:1;min-width:0;text-align:center;font-size:13px;color:#3a3a3c;background:rgba(0,0,0,.06);border-radius:999px;padding:7px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pnpG-bar .m{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#0a64d8;background:#fff;box-shadow:0 0 0 3px var(--glow,#3fb4ff),0 0 18px var(--glow,#3fb4ff);animation:pnpPulse 1.3s ease-in-out infinite}
+.pnpG-bar .m svg{width:20px;height:20px}
+.pnpG-bar.old{justify-content:space-around}
+@keyframes pnpPulse{50%{box-shadow:0 0 0 7px rgba(63,180,255,.35),0 0 28px var(--glow,#3fb4ff)}}
+
 /* seta que aponta para o botão do Safari (barra de baixo) */
 .pnpG-arrow{position:fixed;z-index:201;bottom:calc(6px + env(safe-area-inset-bottom,0px));display:none;flex-direction:column;align-items:center;gap:2px;pointer-events:none;color:#fff;font-size:12.5px;font-weight:700;text-shadow:0 0 12px rgba(63,180,255,.9)}
 .pnpG-arrow b{font-size:34px;line-height:1;color:var(--glow,#3fb4ff);filter:drop-shadow(0 0 10px rgba(63,180,255,.9));animation:pnpBob 1.1s ease-in-out infinite}
@@ -95,6 +105,6 @@ html.pnpG-lock,html.pnpG-lock body{overflow:hidden}
   .pnpG-check{width:60px;height:60px;font-size:30px;margin-bottom:10px}
   .pnpG-btn{min-height:50px;font-size:16px}.pnpG-btn2{min-height:42px;margin-top:4px}
 }
-@media (max-height:600px){.pnpG-app span{display:none}.pnpG-app img{width:48px;height:48px;border-radius:13px}.pnpG .sub{display:none}}
+@media (max-height:600px){.pnpG-bar,.pnpG-ex{display:none}.pnpG-app span{display:none}.pnpG-app img{width:48px;height:48px;border-radius:13px}.pnpG .sub{display:none}}
 
 @media (prefers-reduced-motion:reduce){.pnpG,.pnpG *{animation:none!important;transition:none!important}}
