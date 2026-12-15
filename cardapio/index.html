@@ -298,7 +298,7 @@ const G={moqueca:['v:moqueca','i:g_moqueca_1','i:g_moqueca_2','i:g_combo_1'],pos
  vatapa:['v:vatapa','i:g_vatapa_1','i:g_vatapa_2'],caruru:['x:caruru'],feijao:['v:feijao','i:g_feijao_1','i:g_feijao_2']};
 const sel={},cart={};
 // seções (Pratos prontos / Peixe fresco) e link por produto (?p=id) — dados do painel chegam em aplicarCatalogo()
-let SEC='pratos',cards=[],active=-1,urlPronto=!new URLSearchParams(location.search).get('p');const st=$('stage');
+let SEC='pratos',cards=[],active=-1,P0=new URLSearchParams(location.search).get('p'),S0=new URLSearchParams(location.search).get('s'),urlPronto=!P0;const st=$('stage');
 function montarStage(){const L=D.filter(d=>!d.off&&(d.sec||'pratos')===SEC);
 $('stage').innerHTML=L.map((d,n)=>{if(sel[d.id]==null||!d.p[sel[d.id]])sel[d.id]=d.p.length>1?1:0;
  const m=d.video?`<video muted loop playsinline preload="${n<2?'auto':'none'}" poster="${d.poster}" data-src="${d.video}"></video>`:`<img class="ph" src="${d.img}" alt="">`;
@@ -342,10 +342,10 @@ function aplicarCatalogo(m){if(!m||!Array.isArray(m.catalogo))return;
  const sw=$('secsw');sw.hidden=vis.length<2;
  vis.forEach(k=>{const b=sw.querySelector('[data-s="'+k+'"] span');if(b&&S[k]&&S[k].nome)b.textContent=S[k].nome});
  if(!vis.includes(SEC))SEC=vis[0]||'pratos';
- const q=new URLSearchParams(location.search),pid=q.get('p');
- if(q.get('s')&&vis.includes(q.get('s')))SEC=q.get('s');
- montarStage();if(pid)irPara(pid);urlPronto=true}
-setTimeout(()=>{urlPronto=true},6000);
+ const pid=P0;
+ if(S0&&vis.includes(S0))SEC=S0;
+ montarStage();if(pid&&irPara(pid))P0=null;if(!P0)urlPronto=true}
+
 // aviso de deslizar + proximo prato espiando
 let touched=false;const hide=()=>{if(touched)return;touched=true;$('hint').classList.add('gone')};
 ['touchstart','pointerdown','wheel'].forEach(e=>st.addEventListener(e,hide,{passive:true}));
@@ -455,6 +455,6 @@ $('openCo').onclick=open;$('scrim').onclick=close;$('shx').onclick=close;
   x.globalAlpha=1;if(!reduce)requestAnimationFrame(f)}requestAnimationFrame(f)})();
 </script>
 
-<script src="/cardapio/painel.js?v=3" defer></script>
+<script src="/cardapio/painel.js?v=4" defer></script>
 </body>
 </html>

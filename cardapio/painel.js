@@ -11,8 +11,18 @@
     return a;
   }
   var dias = null;
-  fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'cardapio' }) })
-    .then(function (r) { return r.json(); }).then(function (m) { dias = m.dias || null; if (window.aplicarCatalogo) window.aplicarCatalogo(m); }).catch(function () { });
+  // cardápio do painel: mostra na hora a última cópia salva e atualiza com a do servidor (tenta de novo se a rede falhar)
+  var KCAT = 'pnp_catalogo', ultimo = '';
+  function aplicar(m) { var t = JSON.stringify([m.catalogo, m.secoes]); if (t === ultimo) return; ultimo = t; if (window.aplicarCatalogo) window.aplicarCatalogo(m); }
+  var salvo = ler(KCAT, null); if (salvo && salvo.catalogo) aplicar(salvo);
+  function buscar(tentativa) {
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
+    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'cardapio' }), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+      .then(function (m) { clearTimeout(tm); dias = m.dias || null; gravar(KCAT, { catalogo: m.catalogo, secoes: m.secoes }); aplicar(m); })
+      .catch(function () { clearTimeout(tm); if (tentativa < 4) setTimeout(function () { buscar(tentativa + 1); }, [1000, 2500, 5000, 9000][tentativa]); });
+  }
+  buscar(0);
 
   // campo de WhatsApp (o painel precisa para falar com o cliente)
   var c = ler(KC, {});
