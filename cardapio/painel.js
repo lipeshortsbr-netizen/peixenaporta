@@ -24,6 +24,8 @@
   }
   buscar(0);
 
+  // no APP (app-teste) quem faz o pedido é o loja.js (com acompanhamento e notificações)
+  if (window.PNP_APP) return;
   // campo de WhatsApp (o painel precisa para falar com o cliente)
   var c = ler(KC, {});
   $('nome').closest('label').insertAdjacentHTML('afterend', '<label><span class="lbl">Seu WhatsApp</span><input class="in" id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(75) 9 0000-0000"></label>');

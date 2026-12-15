@@ -326,7 +326,7 @@ function setActive(){const mid=st.scrollLeft+st.clientWidth/2;let best=0,bd=1e9;
   if(Math.abs(i-best)===1&&v&&!v.src){v.src=v.dataset.src;v.preload='auto'}});
  [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===best));
  const cat=cards[best].dataset.cat;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-pressed',t.dataset.cat===cat));
- if(urlPronto)history.replaceState(null,'',location.pathname+'?p='+cards[best].dataset.id)}
+ if(urlPronto){const u=new URLSearchParams(location.search);u.set('p',cards[best].dataset.id);u.delete('s');history.replaceState(null,'',location.pathname+'?'+u)}}
 st.addEventListener('scroll',()=>requestAnimationFrame(setActive),{passive:true});montarStage();
 function irPara(id){const d=D.find(x=>x.id===id&&!x.off);if(!d)return false;if((d.sec||'pratos')!==SEC){SEC=d.sec||'pratos';montarStage()}
  const c=cards.find(c=>c.dataset.id===id);if(c){st.scrollLeft=c.offsetLeft-(st.clientWidth-c.offsetWidth)/2;active=-1;setActive()}return true}
@@ -455,6 +455,6 @@ $('openCo').onclick=open;$('scrim').onclick=close;$('shx').onclick=close;
   x.globalAlpha=1;if(!reduce)requestAnimationFrame(f)}requestAnimationFrame(f)})();
 </script>
 
-<script src="/cardapio/painel.js?v=5" defer></script>
+<script src="/cardapio/painel.js?v=6" defer></script>
 </body>
 </html>
