@@ -16,7 +16,7 @@
   function aplicar(m) { var t = JSON.stringify([m.catalogo, m.secoes]); if (t === ultimo) return; ultimo = t; if (window.aplicarCatalogo) window.aplicarCatalogo(m); }
   var salvo = ler(KCAT, null); if (salvo && salvo.catalogo) aplicar(salvo);
   function buscar(tentativa) {
-    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
+    var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
     fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'cardapio' }), signal: ctl ? ctl.signal : undefined })
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
       .then(function (m) { clearTimeout(tm); dias = m.dias || null; gravar(KCAT, { catalogo: m.catalogo, secoes: m.secoes }); aplicar(m); })
