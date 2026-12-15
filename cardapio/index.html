@@ -43,6 +43,7 @@ button,a{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text
   box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 22px rgba(120,190,255,.12),0 14px 40px rgba(0,20,60,.45)}
 .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 20% 0%,rgba(255,255,255,.35),transparent 45%);mix-blend-mode:screen}
 
+.secsw{display:flex;gap:6px;margin-top:10px;padding:5px;border-radius:999px}.secsw[hidden]{display:none}.secsw button{flex:1;border-radius:999px;padding:10px 6px;font-size:14px;font-weight:700;color:var(--mute);transition:.35s}.secsw button[aria-pressed="true"]{color:#fff;background:linear-gradient(180deg,rgba(78,240,165,.45),rgba(22,140,120,.45));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 22px rgba(78,240,165,.45)}
 /* header */
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--abyss)}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;padding-block:10px 6px;padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
@@ -236,6 +237,7 @@ select.in option{color:#000}
       <div class="t"><b>Peixe na Porta</b><small>Cozinha baiana · feita hoje</small></div>
       <span class="live glass"><i id="dot"></i><span id="openTxt">Aberto</span></span>
     </div>
+    <div class="secsw glass" id="secsw" hidden><button data-s="pratos" aria-pressed="true">🍲 <span>Pratos prontos</span></button><button data-s="peixes" aria-pressed="false">🐟 <span>Peixe fresco</span></button></div>
     <nav class="tabs glass" aria-label="Categorias">
       <button class="tab" data-cat="main" aria-pressed="true">Pratos</button>
       <button class="tab" data-cat="mesa" aria-pressed="false">Mesa completa</button>
@@ -295,29 +297,55 @@ const D=[
 const G={moqueca:['v:moqueca','i:g_moqueca_1','i:g_moqueca_2','i:g_combo_1'],posta:['i:g_posta_1','i:g_posta_2'],mesa:['i:g_combo_1','v:moqueca','i:g_moqueca_2'],
  vatapa:['v:vatapa','i:g_vatapa_1','i:g_vatapa_2'],caruru:['x:caruru'],feijao:['v:feijao','i:g_feijao_1','i:g_feijao_2']};
 const sel={},cart={};
-$('stage').innerHTML=D.map((d,n)=>{sel[d.id]=d.p.length>1?1:0;
+// seções (Pratos prontos / Peixe fresco) e link por produto (?p=id) — dados do painel chegam em aplicarCatalogo()
+let SEC='pratos',cards=[],active=-1,urlPronto=!new URLSearchParams(location.search).get('p');const st=$('stage');
+function montarStage(){const L=D.filter(d=>!d.off&&(d.sec||'pratos')===SEC);
+$('stage').innerHTML=L.map((d,n)=>{if(sel[d.id]==null||!d.p[sel[d.id]])sel[d.id]=d.p.length>1?1:0;
  const m=d.video?`<video muted loop playsinline preload="${n<2?'auto':'none'}" poster="${d.poster}" data-src="${d.video}"></video>`:`<img class="ph" src="${d.img}" alt="">`;
- const sizes=d.p.length>1?`<div class="sizes">${d.p.map((v,i)=>`<button class="sz" data-i="${i}" aria-pressed="${i===1}"><b>${SZ[i]}</b><span>${brl(v)}</span></button>`).join('')}</div>`:`<div class="sizes one"><span class="sz" aria-pressed="true"><b>${d.one}</b><span>${brl(d.p[0])}</span></span></div>`;
+ const sizes=d.p.length>1?`<div class="sizes">${d.p.map((v,i)=>`<button class="sz" data-i="${i}" aria-pressed="${i===1}"><b>${(d.pn||SZ)[i]}</b><span>${brl(v)}</span></button>`).join('')}</div>`:`<div class="sizes one"><span class="sz" aria-pressed="true"><b>${d.one}</b><span>${brl(d.p[0])}</span></span></div>`;
  return `<article class="card" data-id="${d.id}" data-cat="${d.cat}">${m}<span class="edge"></span>
-  <span class="chip glass">${d.video?'<i></i>Filmado na cozinha':'Foto do prato'}</span>${G[d.id].length>1?`<span class="more glass">⤢ ${G[d.id].length}</span>`:''}${d.id==='caruru'?'<span class="ixb glass">✨ Ingredientes clicáveis</span>':''}
-  <div class="panel glass"><h2>${d.name}</h2><p>${d.desc}</p>${d.save?`<span class="save">${d.save}</span>`:''}${sizes}
+  <span class="chip glass">${d.video?'<i></i>Filmado na cozinha':d.sec==='peixes'?'Peixe fresco':'Foto do prato'}</span>${(G[d.id]||[]).length>1?`<span class="more glass">⤢ ${G[d.id].length}</span>`:''}${d.id==='caruru'?'<span class="ixb glass">✨ Ingredientes clicáveis</span>':''}
+  <div class="panel glass"><h2>${d.name}</h2><p>${d.desc||''}${d.kg?` · <b>${brl(d.kg)}/kg</b>`:''}</p>${d.save?`<span class="save">${d.save}</span>`:''}${sizes}
   <button class="add" data-id="${d.id}"><span>Adicionar</span><span class="ap">${brl(d.p[sel[d.id]])}</span></button></div></article>`}).join('');
-$('dots').innerHTML=D.map(()=>'<i></i>').join('');
+$('dots').innerHTML=L.map(()=>'<i></i>').join('');
 
 document.querySelectorAll('.card').forEach(c=>{const id=c.dataset.id,d=D.find(x=>x.id===id);
  c.querySelectorAll('button.sz').forEach(b=>b.onclick=()=>{sel[id]=+b.dataset.i;c.querySelectorAll('.sz').forEach(x=>x.setAttribute('aria-pressed',x===b));c.querySelector('.ap').textContent=brl(d.p[sel[id]])});
  c.querySelector('.add').onclick=e=>{const k=id+'|'+sel[id];cart[k]=(cart[k]||0)+1;const b=e.currentTarget;b.classList.add('done');b.firstElementChild.textContent='Adicionado ✓';setTimeout(()=>{b.classList.remove('done');b.firstElementChild.textContent='Adicionar'},1300);pill()};
- c.onclick=e=>{if(e.target.closest('button')||e.target.closest('.panel'))return;if(!c.classList.contains('on'))return c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});openGal(id)};
+ if(d.esg){const a=c.querySelector('.add');a.disabled=true;a.firstElementChild.textContent='Esgotado';a.style.opacity='.55'}
+ c.onclick=e=>{if(e.target.closest('button')||e.target.closest('.panel'))return;if(!c.classList.contains('on'))return c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});if((G[id]||[]).length)openGal(id)};
 });
+cards=[...document.querySelectorAll('.card')];active=-1;st.scrollLeft=0;
+document.querySelector('.tabs').style.display=SEC==='peixes'?'none':'';
+document.querySelectorAll('#secsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===SEC));
+if(typeof setActive==='function'&&cards.length)setActive();}
 
 // active card = center of stage
-const st=$('stage'),cards=[...document.querySelectorAll('.card')];let active=-1;
 function setActive(){const mid=st.scrollLeft+st.clientWidth/2;let best=0,bd=1e9;cards.forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=i}});
  if(best===active)return;active=best;cards.forEach((c,i)=>{c.classList.toggle('on',i===best);const v=c.querySelector('video');if(!v)return;if(i===best){if(!v.src)v.src=v.dataset.src;v.play().catch(()=>{})}else v.pause();
   if(Math.abs(i-best)===1&&v&&!v.src){v.src=v.dataset.src;v.preload='auto'}});
  [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===best));
- const cat=cards[best].dataset.cat;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-pressed',t.dataset.cat===cat))}
-st.addEventListener('scroll',()=>requestAnimationFrame(setActive),{passive:true});setActive();
+ const cat=cards[best].dataset.cat;document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-pressed',t.dataset.cat===cat));
+ if(urlPronto)history.replaceState(null,'',location.pathname+'?p='+cards[best].dataset.id)}
+st.addEventListener('scroll',()=>requestAnimationFrame(setActive),{passive:true});montarStage();
+function irPara(id){const d=D.find(x=>x.id===id&&!x.off);if(!d)return false;if((d.sec||'pratos')!==SEC){SEC=d.sec||'pratos';montarStage()}
+ const c=cards.find(c=>c.dataset.id===id);if(c){st.scrollLeft=c.offsetLeft-(st.clientWidth-c.offsetWidth)/2;active=-1;setActive()}return true}
+// chamado pelo painel.js quando o cardápio do painel chega
+function aplicarCatalogo(m){if(!m||!Array.isArray(m.catalogo))return;
+ m.catalogo.forEach(c=>{let d=D.find(x=>x.id===c.id);if(!d){d={id:c.id,cat:c.secao==='peixes'?'fish':'main'};D.push(d)}
+  d.sec=c.secao==='peixes'?'peixes':'pratos';d.name=c.nome;if(c.desc)d.desc=c.desc;d.p=c.porcoes.map(x=>x.preco/100);d.pn=c.porcoes.map(x=>x.nome);
+  if(c.foto){d.img=c.foto;d.video=null}else if(!d.video&&!d.img)d.img='/cardapio/media/logo.webp';
+  if(d.p.length===1&&!d.one)d.one=d.pn[0];d.kg=c.precoKg?c.precoKg/100:0;d.esg=!!c.esgotado;d.off=false});
+ D.forEach(d=>{if(!m.catalogo.some(c=>c.id===d.id))d.off=true});
+ const S=m.secoes||{},vis=['pratos','peixes'].filter(k=>(S[k]?S[k].visivel!==false:true)&&D.some(d=>!d.off&&(d.sec||'pratos')===k));
+ D.forEach(d=>{if(!vis.includes(d.sec||'pratos'))d.off=true});
+ const sw=$('secsw');sw.hidden=vis.length<2;
+ vis.forEach(k=>{const b=sw.querySelector('[data-s="'+k+'"] span');if(b&&S[k]&&S[k].nome)b.textContent=S[k].nome});
+ if(!vis.includes(SEC))SEC=vis[0]||'pratos';
+ const q=new URLSearchParams(location.search),pid=q.get('p');
+ if(q.get('s')&&vis.includes(q.get('s')))SEC=q.get('s');
+ montarStage();if(pid)irPara(pid);urlPronto=true}
+setTimeout(()=>{urlPronto=true},6000);
 // aviso de deslizar + proximo prato espiando
 let touched=false;const hide=()=>{if(touched)return;touched=true;$('hint').classList.add('gone')};
 ['touchstart','pointerdown','wheel'].forEach(e=>st.addEventListener(e,hide,{passive:true}));
@@ -382,7 +410,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeGal()});
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{const c=cards.find(c=>c.dataset.cat===t.dataset.cat);c.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})});
 
 // order
-const item=k=>{const[id,i]=k.split('|');const d=D.find(x=>x.id===id);return{d,i:+i,price:d.p[+i],label:d.name+(d.p.length>1?' · '+SZ[+i]:'')}};
+const item=k=>{const[id,i]=k.split('|');const d=D.find(x=>x.id===id);return{d,i:+i,price:d.p[+i],label:d.name+(d.p.length>1?' · '+(d.pn||SZ)[+i]:'')}};
 const total=()=>Object.entries(cart).reduce((a,[k,q])=>a+item(k).price*q,0),count=()=>Object.values(cart).reduce((a,q)=>a+q,0);
 function pill(){const n=count();$('pill').classList.toggle('on',n>0);$('pn').textContent=n;$('pv').textContent=brl(total());$('pill').classList.remove('bump');void $('pill').offsetWidth;$('pill').classList.add('bump')}
 let mode='retirada';
@@ -397,6 +425,7 @@ function msg(){let m='Olá, Peixe na Porta! Quero reservar:\n\n';Object.keys(car
 $('mode').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;$('mode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('endWrap').hidden=mode!=='entrega';$('where').hidden=mode==='entrega';render()});
 function open(){render();['sheet','scrim','waBar'].forEach(i=>$(i).classList.add('on'));$('sheet').setAttribute('aria-hidden','false')}
 function close(){['sheet','scrim','waBar'].forEach(i=>$(i).classList.remove('on'));$('sheet').setAttribute('aria-hidden','true')}
+document.querySelectorAll('#secsw button').forEach(b=>b.onclick=()=>{if(SEC===b.dataset.s)return;SEC=b.dataset.s;montarStage()});
 $('openCo').onclick=open;$('scrim').onclick=close;$('shx').onclick=close;
 // fechar "Seu pedido" arrastando o topo para baixo (ou Esc)
 (()=>{const s=$('sheet');let y0=null,dy=0;
@@ -426,6 +455,6 @@ $('openCo').onclick=open;$('scrim').onclick=close;$('shx').onclick=close;
   x.globalAlpha=1;if(!reduce)requestAnimationFrame(f)}requestAnimationFrame(f)})();
 </script>
 
-<script src="/cardapio/painel.js?v=1" defer></script>
+<script src="/cardapio/painel.js?v=2" defer></script>
 </body>
 </html>
