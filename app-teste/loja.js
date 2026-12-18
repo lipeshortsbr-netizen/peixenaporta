@@ -6,10 +6,11 @@
    - Perfil (dados salvos, avisos, instalar) e barra de abas quando o app está instalado */
 (function () {
   'use strict';
-  var API = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? 'http://127.0.0.1:8787/loja' : 'https://epdqlnksktdjruwalfce.supabase.co/functions/v1/pnp-loja';
+  var NATIVO = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  var API = !NATIVO && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? 'http://127.0.0.1:8787/loja' : 'https://epdqlnksktdjruwalfce.supabase.co/functions/v1/pnp-loja';
   var KP = 'pnp_pedidos', KC = 'pnp_cliente', KA = 'pnp_aparelho', WA_NUM = '5575983210868';
   var qs = new URLSearchParams(location.search);
-  var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || qs.get('origem') === 'app';
+  var standalone = NATIVO || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true || qs.get('origem') === 'app';
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var LOJA = null, VAPID = '', pedidos = [], abertaTela = '', detalheNum = 0, timer = 0;
   var reais = function (c) { return 'R$ ' + (c / 100).toFixed(2).replace('.', ','); };
@@ -275,6 +276,7 @@
 
   // ---------- 5. avisos (push) ----------
   function estadoAvisos() {
+    if (window.PNP_NATIVO) return window.PNP_NATIVO.estado();
     if (!('serviceWorker' in navigator)) return 'nao';
     if (ios && !standalone) return 'instalar';
     if (!('Notification' in window) || !('PushManager' in window)) return 'nao';
@@ -282,6 +284,7 @@
   }
   function u8(b64) { var s = b64.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var r = atob(s), o = new Uint8Array(r.length); for (var i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; }
   function inscrever() {
+    if (window.PNP_NATIVO) return window.PNP_NATIVO.inscrever(aparelho());
     if (!VAPID || !('serviceWorker' in navigator) || !('PushManager' in window) || Notification.permission !== 'granted') return Promise.resolve(false);
     return navigator.serviceWorker.ready.then(function (reg) {
       return reg.pushManager.getSubscription().then(function (sub) {
@@ -296,6 +299,7 @@
   function ligarAvisos(b) {
     b.disabled = true;
     var fim = function (p) { if (p === 'granted') inscrever().then(function () { if (abertaTela === 'detalhe') abrirDetalhe(detalheNum); else if (abertaTela === 'perfil') abrirPerfil(); }); else { b.disabled = false; if (abertaTela === 'detalhe') abrirDetalhe(detalheNum); else if (abertaTela === 'perfil') abrirPerfil(); } };
+    if (window.PNP_NATIVO) { window.PNP_NATIVO.pedir().then(fim); return; }
     try { var r = Notification.requestPermission(); if (r && r.then) r.then(fim); } catch (e) { b.disabled = false; }
   }
 

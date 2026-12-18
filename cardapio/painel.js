@@ -2,7 +2,7 @@
    O WhatsApp NUNCA é bloqueado por falha do servidor: o registro vai em paralelo (keepalive). */
 (function () {
   'use strict';
-  var API = /^(127.0.0.1|localhost)$/.test(location.hostname) ? 'http://127.0.0.1:8787/loja' : 'https://epdqlnksktdjruwalfce.supabase.co/functions/v1/pnp-loja', KC = 'pnp_cliente', KA = 'pnp_aparelho';
+  var API = !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) && /^(127.0.0.1|localhost)$/.test(location.hostname) ? 'http://127.0.0.1:8787/loja' : 'https://epdqlnksktdjruwalfce.supabase.co/functions/v1/pnp-loja', KC = 'pnp_cliente', KA = 'pnp_aparelho';
   function ler(k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
   function gravar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
   function aparelho() {
