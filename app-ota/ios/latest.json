@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
-  "url": "https://www.peixenaporta.com.br/app-ota/pacotes/1.0.0.zip",
-  "sha256": "22b966a5a1c28b2839e2f1fe7a9209d2d19985385eb01646b00931e988c91952",
+  "version": "1.0.1",
+  "url": "https://www.peixenaporta.com.br/app-ota/pacotes/1.0.1.zip",
+  "sha256": "c569fdf7c9735c31ee8edc3ec77c0d9e298d084dfedb68eb6c15d6d7df8b07fc",
   "minBuild": 2,
-  "em": "2026-12-18T17:17:26.032Z"
+  "em": "2026-12-18T18:43:29.632Z"
 }
