@@ -33,6 +33,7 @@
 
   // ---------- ícones ----------
   var IC = {
+    ajuda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.2A8 8 0 1 1 21 12z"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.6 1.3c0 1.7-2.1 2.2-2.1 3.2"/><path d="M12 17h.01"/></svg>',
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16a8 8 0 0 1-16 0Z"/><path d="M12 3c-1 1.5 1 2.5 0 4M8 4c-1 1.5 1 2.5 0 4M16 4c-1 1.5 1 2.5 0 4"/></svg>',
     pedidos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>',
     perfil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
@@ -130,6 +131,7 @@
         pedidos.unshift(Object.assign({ token: r.token }, r.pedido));
         Object.keys(cart).forEach(function (k) { delete cart[k]; }); $('obs').value = ''; $('pnpTroco').value = '';
         pill(); close(); abrirDetalhe(r.pedido.numero, true); atualizarChip();
+        try { window.dispatchEvent(new CustomEvent('pnp:pedido', { detail: { numero: r.pedido.numero } })); } catch (er) {}
       })
       .catch(function (e) {
         if (!e.status) erro('Sem conexão com a loja agora. Toque em "Prefere pedir pelo WhatsApp?" logo abaixo para enviar o mesmo pedido.');
@@ -204,6 +206,7 @@
       '<div class="pnpLinha pnpTot"><span>Total</span><b>' + reais(p.total) + '</b></div>' +
       '<div class="pnpLinha"><span>Pagamento</span><b>Dinheiro' + (p.troco ? ' · troco para ' + reais(p.troco) : '') + '</b></div>' +
       (p.obs ? '<div class="pnpObs">📝 ' + esc(p.obs) + '</div>' : '') + '</div>' +
+      (window.pnpAjuda && standalone ? '<button class="pnpBtn2 chat" data-acao="ajuda">' + IC.ajuda + ' Falar com a gente aqui no app</button>' : '') +
       '<a class="pnpBtn2 wa" href="https://wa.me/' + WA_NUM + '?text=' + encodeURIComponent('Olá, Peixe na Porta! Sobre o pedido #' + p.numero + '.') + '" target="_blank" rel="noopener">' + IC.wa + ' Falar no WhatsApp</a>' +
       (p.status === 'novo' ? '<button class="pnpBtn2 sair" data-acao="cancelar">Cancelar pedido</button>' : '');
     mostrar('detalhe', 'Pedido #' + p.numero, html); ligarAtualizacao();
@@ -236,6 +239,7 @@
     var a = b.dataset.acao;
     if (a === 'cardapio') return fecharTela();
     if (a === 'guia') return window.pnpGuia ? window.pnpGuia.abrir() : 0;
+    if (a === 'ajuda') return window.pnpAjuda ? window.pnpAjuda.abrir() : 0;
     if (a === 'avisos') return ligarAvisos(b);
     if (a === 'cancelar') {
       if (!confirm('Cancelar o pedido #' + detalheNum + '?')) return;
@@ -303,13 +307,15 @@
     try { var r = Notification.requestPermission(); if (r && r.then) r.then(fim); } catch (e) { b.disabled = false; }
   }
 
+  window.pnpLoja = { mostrar: function (n, t, h) { mostrar(n, t, h); }, chamar: function (b) { return chamar(b); }, aparelho: function () { return aparelho(); }, aberta: function () { return abertaTela; }, tela: function () { return tela; } };
+
   // ---------- 6. barra de abas (app instalado) e entradas ----------
   function marcarAba(a) { document.querySelectorAll('.pnpT [data-aba]').forEach(function (x) { x.setAttribute('aria-current', x.dataset.aba === a ? 'page' : 'false'); }); }
   if (standalone) {
     document.documentElement.classList.add('pnp-app');
     var t = document.createElement('nav'); t.className = 'pnpT glass'; t.setAttribute('aria-label', 'Seções do app');
-    t.innerHTML = '<button data-aba="cardapio" aria-current="page">' + IC.menu + '<span>Cardápio</span></button><button data-aba="pedidos">' + IC.pedidos + '<span>Pedidos</span><i class="n" hidden>0</i></button><button data-aba="perfil">' + IC.perfil + '<span>Perfil</span></button>';
-    t.onclick = function (e) { var b = e.target.closest('[data-aba]'); if (!b) return; var a = b.dataset.aba; if (a === 'cardapio') fecharTela(); else if (a === 'pedidos') abrirLista(); else abrirPerfil(); };
+    t.innerHTML = '<button data-aba="cardapio" aria-current="page">' + IC.menu + '<span>Cardápio</span></button><button data-aba="pedidos">' + IC.pedidos + '<span>Pedidos</span><i class="n" hidden>0</i></button><button data-aba="ajuda">' + IC.ajuda + '<span>Ajuda</span><i class="n" hidden>0</i></button><button data-aba="perfil">' + IC.perfil + '<span>Perfil</span></button>';
+    t.onclick = function (e) { var b = e.target.closest('[data-aba]'); if (!b) return; var a = b.dataset.aba; if (a === 'cardapio') fecharTela(); else if (a === 'pedidos') abrirLista(); else if (a === 'ajuda') { if (window.pnpAjuda) window.pnpAjuda.abrir(); } else abrirPerfil(); };
     document.body.appendChild(t);
     // no app: barra "Seu pedido" no TOPO (junto do cabeçalho fixo) para não cobrir o "Adicionar" dos pratos
     var topo = document.querySelector('.top'); if (topo && $('pill')) topo.appendChild($('pill'));
