@@ -296,6 +296,8 @@ select.in option{color:#000}
 const WA='5575983210868',$=i=>document.getElementById(i),brl=v=>'R$ '+v.toFixed(2).replace('.',',');
 const SZ=['Individual','Para 2','Família'];
 const D=[
+ {id:'bobo',cat:'main',name:'Bobó de Camarão',desc:'Camarão no creme de aipim com leite de coco e dendê.',video:'/cardapio/media/bobo.mp4',poster:'/cardapio/media/bobo.jpg',p:[39,40,48],pn:['Porção','Marmita','Com arroz e farofa']},
+ {id:'moqarraia',cat:'main',name:'Moqueca de Arraia',desc:'Arraia na moqueca baiana com leite de coco, dendê, tomate, pimentão e coentro.',video:'/cardapio/media/arraia.mp4',poster:'/cardapio/media/arraia.jpg',p:[30,40],pn:['Porção','Marmita com acompanhamentos']},
  {id:'moqueca',cat:'main',name:'Moqueca de Peixe',desc:'Peixe fresco no leite de coco e dendê, tomate, pimentão e coentro. Com arroz e farofa.',video:'/cardapio/media/moqueca.mp4',poster:'/cardapio/media/moqueca.jpg',p:[44.9,89.9,159.9]},
  {id:'posta',cat:'main',name:'Peixe em Posta',desc:'Posta temperada no limão, ao molho de tomate, pimentão e coentro. Com arroz.',img:'/cardapio/media/posta.jpg',p:[30.9,62.9,139.9]},
  {id:'mesa',cat:'mesa',name:'Mesa Baiana',desc:'Moqueca para 2, vatapá, caruru, feijão fradinho, arroz e farofa.',img:'/cardapio/media/combo.jpg',p:[139.9],one:'Serve 2 com folga',save:'R$ 34,70 a menos que separado'},
@@ -303,7 +305,7 @@ const D=[
  {id:'caruru',cat:'side',name:'Caruru',desc:'Quiabo no dendê com camarão inteiro, castanha e amendoim.',video:'/cardapio/media/caruru.mp4',poster:'/cardapio/media/caruru.jpg',p:[16.9,29.9,49.9]},
  {id:'feijao',cat:'side',name:'Feijão Fradinho',desc:'Fradinho no ponto, refogado no dendê com cebola e coentro.',video:'/cardapio/media/feijao.mp4',poster:'/cardapio/media/feijao.jpg',p:[13.9,24.9,42.9]}
 ];
-const G={moqueca:['v:moqueca','i:g_moqueca_1','i:g_moqueca_2','i:g_combo_1'],posta:['i:g_posta_1','i:g_posta_2'],mesa:['i:g_combo_1','v:moqueca','i:g_moqueca_2'],
+const G={bobo:['v:bobo','i:g_bobo_1'],moqarraia:['v:arraia','i:g_arraia_1'],moqueca:['v:moqueca','i:g_moqueca_1','i:g_moqueca_2','i:g_combo_1'],posta:['i:g_posta_1','i:g_posta_2'],mesa:['i:g_combo_1','v:moqueca','i:g_moqueca_2'],
  vatapa:['v:vatapa','i:g_vatapa_1','i:g_vatapa_2'],caruru:['x:caruru'],feijao:['v:feijao','i:g_feijao_1','i:g_feijao_2']};
 const sel={},cart={};
 // seções (Pratos prontos / Peixe fresco) e link por produto (?p=id) — dados do painel chegam em aplicarCatalogo()
